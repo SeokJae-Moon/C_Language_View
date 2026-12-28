@@ -1,0 +1,1792 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C 언어 실행 시각화 | C Programming</title>
+<meta name="description" content="기초 입출력부터 배열, 포인터, 파일 입출력과 전처리기까지 15개 실습에서 C 코드의 실행 과정과 메모리 변화를 확인합니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23102b47'/%3E%3Cpath d='m8 9 7 7-7 7m9 0h7' stroke='%2375ebce' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<style>
+:root {
+  --ink:#152e46; --muted:#52677b; --navy:#102b47; --line:#dbe4eb; --teal:#00766d;
+  --mono:Consolas,"Liberation Mono",monospace;
+  color-scheme:light; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:14px}
+body{margin:0;background:#f5f8fb;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;line-height:1.55;letter-spacing:-.025em}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid #047ebb;outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+.icon{height:1.25em;width:1.25em;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+.wrap{width:min(1160px,91%);margin-inline:auto}
+.sr,.skip:not(:focus){position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus{position:fixed;z-index:10;top:10px;left:10px;background:white;padding:8px}
+header{background:white}
+.top,.brand,.actions,.stat,.metrics,.modes,.tools,.controls,.filters,.cardhead,.cardfoot,.jump,.foot,.dialoghead,.dlab,.exitem,.resultbar{display:flex;align-items:center}
+.top{height:68px;justify-content:space-between}
+.brand{font:750 20px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:-.04em;gap:11px}
+.logo{width:34px;height:32px;border-radius:8px;background:var(--navy);display:grid;place-items:center;color:#75ebce}
+.logo .icon{width:26px;height:26px;stroke-width:2.2}
+.actions{gap:22px;color:#394f64;font-size:14px;font-weight:600}
+.actions button{min-height:42px}
+.actions button:hover,.actions [aria-pressed=true],.backtop:hover{color:var(--teal)}
+.actions button+button:before{content:"";margin-right:15px;width:1px;height:15px;background:var(--line);pointer-events:none}
+#savedNum{border-radius:6px;background:#edf2f6;color:#405972;min-width:21px;padding:1px 5px;font:700 12px/18px var(--mono)}
+#saved[aria-pressed=true] #savedNum{background:#daf6ee;color:var(--teal)}
+.hero{position:relative;background:radial-gradient(ellipse 46% 170% at 78% 75%,#163b5b,transparent 85%),var(--navy);color:#fff;isolation:isolate;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#6694b65e .85px,transparent 1px) 0 0/17px 17px;mask-image:linear-gradient(90deg,transparent 25%,black 75%,#0007)}
+.hero .wrap{display:flex;align-items:center;justify-content:space-between;min-height:246px;gap:20px}
+.copy{padding-block:33px}
+h1{font-size:clamp(35px,3.75vw,49px);font-weight:750;line-height:1.23;letter-spacing:-.055em}
+h1:after{content:"";display:inline-block;background:#6de6c6;width:.2em;height:.2em;margin-left:.14em;border-radius:1px}
+.copy p{text-wrap:balance;font-size:17px;letter-spacing:-.023em;margin:13px 0 25px;line-height:1.65;color:#d0dfec}
+.metrics{gap:20px;font-weight:600;font-size:15px;color:#edf8ff;font-variant-numeric:tabular-nums}
+.stat{gap:8px}
+.stat svg{width:19px;height:19px;color:#72e5cb}
+.stat+.stat:before{content:"";width:1px;height:14px;background:#52708a;margin-right:12px}
+.memory{display:block;width:min(45%,494px);flex:none;height:auto;letter-spacing:0}
+main{padding-block:24px 45px}
+.controls,.tools,.resultbar{justify-content:space-between;gap:12px}
+.controls{margin:0 0 21px}
+.filters{gap:7px;flex-wrap:wrap}
+.filters button{min-height:40px;padding:0 15px;font-weight:600;font-size:14px;white-space:nowrap;color:var(--muted);border-radius:9px}
+.filters button:not([aria-pressed=true]):hover{background:#e8eef5;color:var(--ink)}
+.filters button[aria-pressed=true]{background:var(--navy);color:white}
+.filters small{font:600 13px/1.3 var(--mono);opacity:.9}
+.filters [aria-pressed=true] small{color:#90edd6}
+.search{display:flex;align-items:center;gap:10px;position:relative;background:white;padding:0 11px 0 13px;border:1px solid #cfdbe6;border-radius:9px;color:#5e758b;min-width:0;width:clamp(250px,22vw,302px);height:42px}
+.search:focus-within{box-shadow:0 0 0 3px #00766d19;border-color:#138a80}
+.search input{padding:0;min-width:0;flex:1;font-size:14px;color:var(--ink);border:0;background:transparent;outline:none;line-height:38px}
+.search input::placeholder{color:#647b8f;opacity:1}
+.search input::-webkit-search-cancel-button{display:none}
+kbd{display:inline-flex;align-items:center;justify-content:center;background:#f4f7f9;border:1px solid #d9e2ea;color:#52677b;padding:0 6px;height:22px;font:500 13px var(--mono);border-radius:5px;vertical-align:middle}
+#clear{width:28px;height:36px}
+.modes{gap:2px;padding:3px;border:1px solid #cfdbe6;border-radius:9px;background:white}
+.modes button{width:35px;height:34px;color:#718599;border-radius:6px}
+.modes button[aria-pressed=true]{background:#e4edf6;color:#193e60}
+.modes button:hover{color:var(--teal)}
+.modes .icon{height:18px;width:18px}
+.resultbar{font-size:14px;margin:0 0 15px;font-weight:600}
+.reset,.exbtn:hover,.close:hover{color:var(--teal)}
+.reset{font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.catalogue{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+[data-group="0"]{--accent:#1a63a8;--soft:#e9f3ff}
+[data-group="1"]{--accent:#007c71;--soft:#dff6f0}
+[data-group="2"]{--accent:#6a4fba;--soft:#f0ebff}
+[data-group="3"]{--accent:#a85215;--soft:#fff0df}
+.lab{position:relative;min-width:0;background:white;border-radius:15px;display:flex;flex-direction:column;padding:21px 23px 0;border:1px solid var(--line);box-shadow:0 2px 4px #17365905;transition:box-shadow .15s,border-color .15s}
+.lab:has(.open:hover),.lab:has(.open:focus-visible){border-color:#92afc6;box-shadow:0 6px 16px #1d3b5510}
+.cardhead{gap:12px}
+.pict{display:grid;place-items:center;width:40px;height:40px;color:var(--accent);background:var(--soft);border-radius:11px}
+.pict .icon{width:23px;height:23px}
+.labid{font:700 13px/20px var(--mono);color:var(--accent);letter-spacing:.07em}
+.pin{position:relative;z-index:1;margin:-5px -9px -5px auto;width:38px;height:40px;color:#8093a6;border-radius:9px}
+.pin:hover{background:#eff5fa;color:#1a4b71}
+.pin[aria-pressed=true],.actions button[aria-pressed=true]{color:#04756c}
+[aria-pressed=true] svg:has(use[href="#i-bookmark"]){fill:currentColor}
+.lab h3{font-size:21px;letter-spacing:-.045em;margin:14px 0 6px;line-height:1.4}
+.open:after{position:absolute;content:"";inset:0;border-radius:15px}
+.open:focus-visible{outline:0}
+.open:focus-visible:after{outline:3px solid #047ebb;outline-offset:2px}
+.lab p{text-wrap:pretty;font-size:14px;line-height:1.65;color:var(--muted);letter-spacing:-.031em}
+.about{padding-bottom:19px;flex:1}
+.cardfoot{justify-content:space-between;gap:8px;min-height:51px;border-top:1px solid #e8eef3;color:#53697f;font-weight:550;font-size:13.5px}
+.exbtn{position:relative;z-index:1;gap:5px;min-height:42px}
+.exbtn svg:first-child{margin-right:2px}
+.exbtn svg:last-child{width:14px;height:14px}
+.jump{color:#214e77;gap:6px;font-weight:650;pointer-events:none}
+.jump .icon{transition:transform .17s}
+.lab:has(.open:hover) .jump{color:var(--accent)}
+.lab:has(.open:hover) .jump .icon{transform:translateX(3px)}
+.hit{display:block;margin:10px 0 2px;padding:8px 10px;border-radius:6px;background:var(--soft);color:var(--accent);font-size:13px}
+.hit code,.exitem code{font-family:var(--mono);letter-spacing:-.03em}
+.hit code{font-weight:bold}
+.compact{grid-template-columns:1fr;gap:9px}
+.compact .lab{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:24px;padding:15px 68px 15px 20px;border-radius:11px}
+.compact .about{padding:0}
+.compact .about h3{font-size:17px;margin:0}
+.compact .pin{position:absolute;right:24px;top:50%;margin-top:-20px}
+.compact .cardfoot{border:0;gap:30px;min-height:0}
+.compact .open:after{border-radius:11px}
+.empty{text-align:center;padding:58px 15px;background:white;border:1px solid var(--line);border-radius:14px}
+.empty .icon{height:30px;width:30px;color:#526f88}
+.empty h3{font-size:19px;margin:10px 0 6px}
+.empty p{font-size:14px;color:var(--muted);margin-bottom:12px}
+.foot{justify-content:space-between;padding-block:22px 30px;border-top:1px solid #d7e2eb;font-size:13px;color:var(--muted);gap:14px}
+.backtop{display:inline-flex;align-items:center;gap:6px;flex:none;font-weight:600}
+body:has(dialog[open]){overflow:hidden}
+dialog{color:var(--ink);width:min(540px,93vw);border:none;padding:0;border-radius:18px;box-shadow:0 22px 64px #0b223e38;max-height:88vh;max-height:88dvh}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#09233d91}
+.dialoghead{padding:22px 24px 16px;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
+.dialoghead h2{font-size:20px;display:flex;align-items:center;gap:9px;line-height:1.4}
+.close{width:34px;height:34px;border-radius:8px;background:#f1f5f9;flex:none}
+.dbody{overflow:auto;padding:18px 24px 22px;font-size:14px;line-height:1.7;color:#41596f}
+.dbody strong{color:var(--ink)}
+.dbody ol{padding-left:19px;margin:0}
+.dbody li+li{margin-top:13px}
+.note{margin-top:17px;background:#eef6fa;padding:13px 15px;font-size:13px;border-radius:9px}
+.exlist{list-style:none;margin:0;padding:0 24px;overflow:auto;font-size:14px}
+.exitem{padding:12px 0;gap:15px;border-top:1px solid #e8eef3}
+.exitem:first-child{border:0}
+.exitem code{font-size:13px;flex:none;color:#52687f}
+.exitem.found{background:var(--soft);box-shadow:-9px 0 var(--soft),9px 0 var(--soft);color:var(--accent)}
+.hint{font-size:13px;padding:12px 24px;background:#f2f6f9;color:#4a6075}
+.dlab{justify-content:space-between;gap:10px;padding:16px 24px;border-top:1px solid var(--line);font-size:14px;color:#556d85}
+.start{display:inline-flex;align-items:center;gap:11px;padding:10px 18px;border-radius:9px;background:var(--navy);color:white;font-weight:650}
+.start:hover{background:#1e476a}
+@media(min-width:1050px){
+ .compact .about{display:grid;grid-template-columns:minmax(173px,28%) 1fr;align-items:center;gap:0 10px}
+ .compact .hit{grid-column:1/-1}
+}
+@media(max-width:1090px){
+ .filters{gap:1px}
+ .filters button{padding-inline:10px}
+ .catalogue{gap:14px}
+ .lab{padding:18px 18px 0}
+ .copy p{font-size:16px}
+}
+@media(max-width:990px){
+ .controls{flex-direction:column-reverse;align-items:stretch;margin-bottom:16px;gap:16px}
+ .search{flex:1}
+ .catalogue:not(.compact){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .filters{gap:6px}
+ .filters button{padding-inline:14px}
+ .hero .wrap{min-height:215px;gap:5px}
+ .memory{width:43%}
+ .copy p{margin:11px 0 17px}
+ .compact .lab{gap:17px}
+ .compact .jump{font-size:0;gap:0}
+ .compact .jump .icon{width:18px;height:18px}
+}
+@media(max-width:760px){
+ .wrap{width:92%}
+ .top{height:59px}
+ .brand{font-size:17px;gap:8px}
+ .logo{width:30px;height:28px}
+ .logo .icon{width:22px}
+ .actions{gap:14px;font-size:13px}
+ .actions button{gap:5px}
+ .actions button+button:before{margin-right:9px}
+ .filters button{font-size:13px;min-height:37px;padding-inline:11px}
+ .filters{gap:5px}
+ .hero .wrap{min-height:195px}
+ h1{font-size:33px}
+ .copy{padding:26px 0}
+ .copy p{font-size:15px}
+ .metrics{font-size:14px;gap:15px}
+ .stat+.stat:before{margin-right:7px}
+ .compact .lab{padding:13px 52px 13px 14px;gap:14px}
+ .compact .pin{right:9px}
+ .compact .labid{font-size:12px}
+ .compact .cardhead{gap:7px}
+ .compact .jump{display:none}
+ .compact .about p{font-size:13px}
+ .compact .about h3{font-size:16px}
+ .compact .pict{display:none}
+ main{padding-block:18px 30px}
+ .search kbd{display:none}
+ .search input{font-size:16px}
+ .search input::placeholder{font-size:14px}
+}
+@media(max-width:640px){
+ .wrap{width:calc(100% - 36px)}
+ .catalogue:not(.compact){grid-template-columns:1fr}
+ .memory{display:none}
+ .hero .wrap{min-height:0}
+ .hero:before{mask-image:linear-gradient(90deg,transparent 7%,black)}
+ .copy{padding:28px 0}
+ .copy p{max-width:27em}
+ .controls{gap:12px;margin-bottom:15px}
+ .filters{gap:5px;flex-wrap:wrap}
+ .filters button{font-size:13px;padding-inline:10px;border:1px solid var(--line);background:white;min-height:36px}
+ .filters button[aria-pressed=true]{border-color:var(--navy)}
+ .lab{padding:17px 19px 0}
+ .lab h3{margin-top:11px;font-size:20px}
+ .pict{width:36px;height:36px;border-radius:9px}
+ .pict .icon{width:21px;height:21px}
+ .about{padding-bottom:14px}
+ .cardfoot{min-height:46px}
+ .compact .lab{grid-template-columns:1fr auto;gap:0 8px}
+ .compact .cardhead{grid-column:1/-1}
+ .compact .labid{font-size:11px}
+ .compact .about p,.compact .exbtn .icon:first-child{display:none}
+ .compact .exbtn{font-size:13px;min-height:34px}
+ .compact .pin{right:10px}
+ .compact .cardfoot{align-self:start}
+ .foot{font-size:12px}
+ .dialoghead,.dbody,.exlist,.dlab,.hint{padding-inline:18px}
+ .tools{gap:8px}
+ .exitem{gap:10px;align-items:baseline}
+}
+@media(max-width:535px){
+ .filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+ .filters button{grid-column:span 2;padding-inline:3px}
+ .filters button:nth-last-child(-n+2){grid-column:span 3}
+}
+@media(max-width:485px){
+ .actions{gap:9px}
+ .actions button+button:before{display:none}
+ .actions button{min-width:34px;min-height:40px}
+ .actions .labeltxt{display:none}
+ .actions svg{width:20px;height:20px}
+ .copy p{max-width:23em}
+ h1{font-size:clamp(27px,8.8vw,35px)}
+ .filters button{font-size:13px;padding-inline:3px}
+ .search{gap:7px;padding:0 8px}
+ .modes button{width:32px}
+ .hero .wrap{background:transparent}
+}
+@media(max-width:359px){
+ .filters button{font-size:12px}
+ .search input::placeholder{font-size:12px}
+ .search{gap:4px;padding-inline:6px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+ @page{size:A4;margin:12mm}
+ body,.hero,header{background:white;color:#111}
+ .actions,.memory,.controls,.pin,.jump,.backtop,.hero:before,.pict,.stat svg,.exbtn svg,.resultbar,.empty,.hit,.foot,dialog[open]{display:none!important}
+ .top{height:36px}
+ .hero .wrap{min-height:0}
+ .wrap{width:100%}
+ h1{font-size:25px}
+ .copy{padding:6px 0}
+ .copy p,.metrics{font-size:11px;color:#333;margin:3px 0}
+ main{padding-top:6px}
+ .catalogue{display:block}
+ .catalogue .lab,.catalogue .lab[hidden]{display:grid!important;grid-template-columns:65px 1fr 65px;align-items:center;gap:9px;box-shadow:none;border:0;border-radius:0;border-top:1px solid #aaa;break-inside:avoid;padding:5px 0}
+ .catalogue .cardhead{grid-column:1}
+ .catalogue .about{padding:0;display:block}
+ .catalogue .about h3{font-size:13px;margin:0}
+ .catalogue .about p{font-size:10px;display:block}
+ .catalogue .cardfoot{border:none;min-height:0;align-self:center}
+ .exbtn,.labid{font-size:11px;min-height:0}
+}
+
+</style>
+<noscript><style>.actions,.controls,.pin,.exbtn{display:none}.staticCount{display:block!important}</style></noscript>
+</head>
+<body id="top">
+<a class="skip" href="#contents">실습 목차로 건너뛰기</a>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-terminal" viewBox="0 0 24 24"><path d="m5.5 6 6 6-6 6m7 0H19"/></symbol>
+<symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 3.5h11A1.5 1.5 0 0 1 19 5v16l-7-4.5L5 21V5a1.5 1.5 0 0 1 1.5-1.5Z"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.8M3 12h.8M3 18h.8"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M3.5 12H20m-6.5-6.5L20 12l-6.5 6.5"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-stack" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+<symbol id="i-01" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+<symbol id="i-02" viewBox="0 0 24 24"><path d="M13.5 2.5H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0V9H20m-10.5 3-2.2 2.5 2.2 2.4m5-4.9 2.2 2.5-2.2 2.4"/></symbol>
+<symbol id="i-03" viewBox="0 0 24 24"><path d="M8 3H6.5Q5 3 5 5v4q0 3-3 3 3 0 3 3v4q0 2 1.5 2H8M16 3h1.5Q19 3 19 5v4q0 3 3 3-3 0-3 3v4q0 2-1.5 2H16M9.5 9.2l5 5.6M14.5 9.2l-5 5.6"/></symbol>
+<symbol id="i-04" viewBox="0 0 24 24"><path d="M3 6.5h7M6.5 3v7M14 6.5h7m-17 9 5 5m0-5-5 5M14 16h7M14 20h7"/></symbol>
+<symbol id="i-05" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><path d="M6 7.5v9M18 7.5Q18 12 13 12h-3q-4 0-4 4"/></symbol>
+<symbol id="i-06" viewBox="0 0 24 24"><path d="m14.5 3 4 4-4 4M18 7H7a5 5 0 0 0-5 5v1M9.5 21l-4-4 4-4M6 17h11a5 5 0 0 0 5-5v-1"/></symbol>
+<symbol id="i-07" viewBox="0 0 24 24"><path d="M16 4q-4-2-5 3L8 18q-1 4-5 2m3-10h9m0 4 6 6m0-6-6 6"/></symbol>
+<symbol id="i-08" viewBox="0 0 24 24"><rect x="2.5" y="3" width="19" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M11 12h2"/></symbol>
+<symbol id="i-09" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M8.6 6v12m6.8-12v12"/></symbol>
+<symbol id="i-10" viewBox="0 0 24 24"><path d="m3.5 3 17 7.4-7.2 2.5-2.9 7.6Z"/><path d="m14 14 6.5 6.5"/></symbol>
+<symbol id="i-11" viewBox="0 0 24 24"><path d="m2 18 5.7-13 5.6 13m-9-4h7M21 18V9m0 4.5a3.5 4.5 0 1 0-7 0 3.5 4.5 0 1 0 7 0Z"/></symbol>
+<symbol id="i-12" viewBox="0 0 24 24"><rect x="2" y="3" width="8" height="6" rx="1.5"/><rect x="14" y="15" width="8" height="6" rx="1.5"/><path d="M6 9v6q0 3 3 3h2m-3-3 3 3-3 3M14 6h4v5m-3-3 3 3 3-3"/></symbol>
+<symbol id="i-13" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 10v10m-9-15 9 5 9-5M7.5 4.5l9 5"/></symbol>
+<symbol id="i-14" viewBox="0 0 24 24"><path d="M2 7V5a1 1 0 0 1 1-1h6l2.5 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Zm0 3h20"/></symbol>
+<symbol id="i-15" viewBox="0 0 24 24"><path d="M10 3 6 21m12-18-4 18M4 9h17M3 15h17"/></symbol>
+</defs></svg>
+<header>
+ <div class="wrap top">
+  <a href="#top" class="brand" aria-label="C Programming 맨 위로"><span class="logo"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-terminal"/></svg></span>C Programming</a>
+  <nav class="actions" aria-label="학습 도구">
+   <button id="saved" aria-pressed="false" aria-controls="labs" aria-label="북마크만 보기"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg><span class="labeltxt">북마크</span><span id="savedNum">0</span></button>
+   <button id="guideOpen" aria-haspopup="dialog" aria-label="사용 안내"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"/></svg><span class="labeltxt">사용 안내</span></button>
+  </nav>
+ </div>
+</header>
+<section class="hero" aria-labelledby="courseTitle">
+ <div class="wrap">
+  <div class="copy">
+   <h1 id="courseTitle">C 언어 실행 시각화</h1>
+   <p>코드를 한 줄씩 따라가며 변수와 메모리, 출력의 변화를 확인하세요.</p>
+   <div class="metrics">
+    <span class="stat"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-stack"/></svg>실습 15개</span>
+    <span class="stat" title="각 실습의 예제 선택 항목을 합한 수입니다. 01과 02는 예제 번호가 같습니다."><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-code"/></svg>예제 182개</span>
+   </div>
+  </div>
+  <svg class="memory" viewBox="0 0 504 234" role="img" aria-label="정수 배열 a에서 a[0]은 11, a[1]은 22, a[2]는 33입니다." xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="face" x1="0" y1="0" x2=".4" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#34608a"/><stop offset="1" stop-color="#1b4064"/>
+    </linearGradient>
+    <linearGradient id="front" x2=".18" y2="1">
+      <stop stop-color="#a3f9e6"/><stop offset="1" stop-color="#4bdfc2"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".2" y2="1">
+      <stop stop-color="#42c2b7"/><stop offset="1" stop-color="#188d92"/>
+    </linearGradient>
+    <radialGradient id="glow"><stop stop-color="#29edc4" stop-opacity=".25"/><stop offset="1" stop-color="#29edc4" stop-opacity="0"/></radialGradient>
+    <g id="cell" stroke-width="1.2" stroke-linejoin="round">
+      <path d="M-47 -24 Q-47 -29 -43 -32 L-28 -45 Q-26 -47 -20 -47 H56 Q64 -47 64 -39 V9 Q64 13 60 17 L46 30 Q43 33 38 33 H-39Z" fill="#49759a" stroke="#84aacc"/>
+      <path d="M44 -28 62 -44Q64 -42 64 -38V9Q64 13 60 17L45 31Z" fill="#133251" stroke="#6590b5"/>
+      <rect x="-47" y="-31" width="94" height="64" rx="8" fill="url(#face)" stroke="#94bcd8"/>
+    </g>
+    <g id="point"><circle r="4" fill="#112d48" stroke="#5187a4" stroke-width="1.3"/><circle r="1.3" fill="#99b8cd"/></g>
+    <g id="plus" stroke-width="1.3" stroke="#6ca5bb"><path d="M-4.5 0h9M0 -4.5v9"/></g>
+  </defs>
+  <g fill="none" stroke="#396480" stroke-width="1.25">
+    <path d="M-46 130H21L43 108H94 M-4 145H34L54 125H87 M7 86H27L47 66H76L94 84 M-30 175H48L60 163H82L100 145"/>
+    <path d="M402 100H446L471 75H536 M416 118H452L482 148H548 M405 134H442L459 151V170L484 195H525 M384 95L420 59H446L460 45"/>
+    <path d="M206 129 188 147V172L165 195 M279 124 305 150V176L331 202" stroke-dasharray="4 5"/>
+    <path d="M118 81V63L100 45H69 M377 85V74L401 50V34" opacity=".75"/>
+    <use href="#point" x="7" y="86"/><use href="#point" x="69" y="45"/><use href="#point" x="401" y="34"/><use href="#point" x="460" y="45"/>
+    <use href="#plus" x="24" y="51"/><use href="#plus" x="489" y="115"/><use href="#plus" x="429" y="185"/><use href="#plus" x="63" y="198"/>
+  </g>
+  <g fill="#64d9cc"><circle cx="43" cy="108" r="3"/><circle cx="461" cy="85" r="3"/><circle cx="459" cy="155" r="2.5"/><circle cx="166" cy="195" r="2"/><circle cx="331" cy="202" r="2"/></g>
+  <ellipse cx="252" cy="119" rx="128" ry="96" fill="url(#glow)"/>
+  <g font-family="Consolas, 'Liberation Mono', monospace" text-anchor="middle">
+    <text x="252" y="38" font-size="17" font-weight="600" fill="#e6f4ff"><tspan fill="#8ac9ff">int</tspan> a[<tspan fill="#ffd49b">3</tspan>] = {<tspan fill="#c2e3fc">11</tspan>, <tspan fill="#61f7d1">22</tspan>, <tspan fill="#c2e3fc">33</tspan>};</text>
+    <g fill="#05182b" opacity=".62">
+      <rect x="71" y="105" rx="9" width="97" height="63"/><rect x="196" y="105" rx="9" width="97" height="63"/><rect x="321" y="105" rx="9" width="97" height="63"/>
+    </g>
+    <g font-size="33" font-weight="bold" fill="#effaff">
+      <g transform="translate(119 126)"><use href="#cell"/><text y="12">11</text></g>
+      <g transform="translate(369 126)"><use href="#cell"/><text y="12">33</text></g>
+      <g transform="translate(244 106)" stroke="#a3fbe5" stroke-width="1.3" stroke-linejoin="round">
+        <path d="M-47 -24 Q-47 -29 -43 -32 L-28 -45 Q-26 -47 -20 -47 H56 Q64 -47 64 -39 V9 Q64 13 60 17 L46 30 Q43 33 38 33 H-39Z" fill="#befdec"/>
+        <path d="M44 -28 62 -44Q64 -42 64 -38V9Q64 13 60 17L45 31Z" fill="url(#edge)" stroke="#69e9d1"/>
+        <rect x="-47" y="-31" width="94" height="64" rx="8" fill="url(#front)" stroke="#c3fff5"/>
+        <text y="12" fill="#0d3c47" stroke="none">22</text>
+      </g>
+    </g>
+    <g stroke="#7ea4bf" stroke-width="1.5"><path d="M119 164V181 M369 164V181"/><path d="M244 144V181" stroke="#62e4c7" stroke-dasharray="3 3"/></g>
+    <g fill="#9ebed8"><circle cx="119" cy="181" r="2.8"/><circle cx="369" cy="181" r="2.8"/><circle cx="244" cy="181" r="3.1" fill="#6bf1cf"/></g>
+    <g font-size="16" fill="#c3d9ef"><text x="119" y="205">a[0]</text><text x="244" y="205" font-weight="bold" fill="#7af5d5">a[1]</text><text x="369" y="205">a[2]</text></g>
+  </g>
+</svg>
+
+ </div>
+</section>
+<main class="wrap" id="contents">
+ <h2 class="sr">실습 목차</h2>
+ <noscript>목차에서 실습을 열 수 있습니다. 검색과 실행 시각화를 사용하려면 JavaScript를 켜 주세요.</noscript>
+ <div class="controls">
+  <div class="filters" role="group" aria-label="주제 선택">
+   <button data-filter="all" aria-pressed="true">전체 <small>15</small></button>
+   <button data-filter="0" aria-pressed="false">기초 문법</button>
+   <button data-filter="1" aria-pressed="false">제어문·함수</button>
+   <button data-filter="2" aria-pressed="false">배열·포인터</button>
+   <button data-filter="3" aria-pressed="false">구조체·파일·전처리기</button>
+  </div>
+  <div class="tools">
+   <div role="search" class="search">
+    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-search"/></svg><input type="search" autocomplete="off" spellcheck="false" id="q" placeholder="실습명·예제·키워드 검색" aria-label="실습명, 예제 번호, 키워드 검색" aria-controls="labs" aria-keyshortcuts="/">
+    <kbd aria-hidden="true" id="hintKey">/</kbd><button id="clear" aria-label="검색어 지우기" hidden><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button>
+   </div>
+   <div class="modes" role="group" aria-label="목차 보기 방식">
+    <button title="카드 보기" aria-label="카드 보기" data-view="grid" aria-pressed="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-grid"/></svg></button>
+    <button title="목록 보기" aria-label="목록 보기" data-view="list" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-list"/></svg></button>
+   </div>
+  </div>
+ </div>
+ <div class="resultbar" hidden><span id="resultText"></span><button class="reset">전체 보기</button></div>
+ <div class="sr" role="status" id="status"></div>
+ <div class="catalogue" id="labs">
+  <article class="lab" data-group="0" data-id="01">
+   <div class="cardhead">
+    <span class="pict"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-01"/></svg></span><span class="labid">LAB 01</span>
+    <button class="pin" aria-label="01 한 줄씩 따라가기 북마크" aria-pressed="false" title="북마크 추가"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg></button>
+   </div>
+   <div class="about">
+    <h3><a href="./01_c_walkthrough_9.html" class="open" aria-label="01 한 줄씩 따라가기 실습 열기">한 줄씩 따라가기</a></h3>
+    <p>입력값을 바꿔 출력 결과를 비교합니다.</p>
+    <span class="hit" hidden></span>
+   </div>
+   <div class="cardfoot">
+    <button class="exbtn" aria-haspopup="dialog" aria-label="01 한 줄씩 따라가기 예제 9개 목록"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-list"/></svg>예제 9개<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+    <span class="staticCount" hidden>예제 9개</span>
+    <span aria-hidden="true" class="jump">실습 열기 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></span>
+   </div>
+  </article>
+  <article class="lab" data-group="0" data-id="02">
+   <div class="cardhead">
+    <span class="pict"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-02"/></svg></span><span class="labid">LAB 02</span>
+    <button class="pin" aria-label="02 C 프로그램의 구성 북마크" aria-pressed="false" title="북마크 추가"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg></button>
+   </div>
+   <div class="about">
+    <h3><a href="./02_c_structure_9.html" class="open" aria-label="02 C 프로그램의 구성 실습 열기">C 프로그램의 구성</a></h3>
+    <p>main 함수의 시작과 입출력 순서를 살펴봅니다.</p>
+    <span class="hit" hidden></span>
+   </div>
+   <div class="cardfoot">
+    <button class="exbtn" aria-haspopup="dialog" aria-label="02 C 프로그램의 구성 예제 9개 목록"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-list"/></svg>예제 9개<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+    <span class="staticCount" hidden>예제 9개</span>
+    <span aria-hidden="true" class="jump">실습 열기 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></span>
+   </div>
+  </article>
+  <article class="lab" data-group="0" data-id="03">
+   <div class="cardhead">
+    <span class="pict"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-03"/></svg></span><span class="labid">LAB 03</span>
+    <button class="pin" aria-label="03 변수와 자료형 북마크" aria-pressed="false" title="북마크 추가"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg></button>
+   </div>
+   <div class="about">
+    <h3><a href="./03_c_vars_types_17.html" class="open" aria-label="03 변수와 자료형 실습 열기">변수와 자료형</a></h3>
+    <p>자료형별 범위와 형 변환 결과를 비교합니다.</p>
+    <span class="hit" hidden></span>
+   </div>
+   <div class="cardfoot">
+    <button class="exbtn" aria-haspopup="dialog" aria-label="03 변수와 자료형 예제 16개 목록"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-list"/></svg>예제 16개<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+    <span class="staticCount" hidden>예제 16개</span>
+    <span aria-hidden="true" class="jump">실습 열기 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></span>
+   </div>
+  </article>
+  <article class="lab" data-group="0" data-id="04">
+   <div class="cardhead">
+    <span class="pict"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-04"/></svg></span><span class="labid">LAB 04</span>
+    <button class="pin" aria-label="04 연산자 북마크" aria-pressed="false" title="북마크 추가"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg></button>
+   </div>
+   <div class="about">
+    <h3><a href="./04_c_operators_15.html" class="open" aria-label="04 연산자 실습 열기">연산자</a></h3>
+    <p>연산 순서에 따라 식의 값이 어떻게 바뀔까요?</p>
+    <span class="hit" hidden></span>
+   </div>
+   <div class="cardfoot">
+    <button class="exbtn" aria-haspopup="dialog" aria-label="04 연산자 예제 15개 목록"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-list"/></svg>예제 15개<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+    <span class="staticCount" hidden>예제 15개</span>
+    <span aria-hidden="true" class="jump">실습 열기 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></span>
+   </div>
+  </article>
+  <article class="lab" data-group="1" data-id="05">
+   <div class="cardhead">
+    <span class="pict"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-05"/></svg></span><span class="labid">LAB 05</span>
+    <button class="pin" aria-label="05 조건문 북마크" aria-pressed="false" title="북마크 추가"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg></button>
+   </div>
+   <div class="about">
+    <h3><a href="./05_c_conditionals_9.html" class="open" aria-label="05 조건문 실습 열기">조건문</a></h3>
+    <p>조건이 참일 때와 거짓일 때의 경로를 비교합니다.</p>
+    <span class="hit" hidden></span>
+   </div>
+   <div class="cardfoot">
+    <button class="exbtn" aria-haspopup="dialog" aria-label="05 조건문 예제 9개 목록"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-list"/></svg>예제 9개<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+    <span class="staticCount" hidden>예제 9개</span>
+    <span aria-hidden="true" class="jump">실습 열기 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></span>
+   </div>
+  </article>
+  <article class="lab" data-group="1" data-id="06">
+   <div class="cardhead">
+    <span class="pict"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-06"/></svg></span><span class="labid">LAB 06</span>
+    <button class="pin" aria-label="06 반복문 북마크" aria-pressed="false" title="북마크 추가"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg></button>
+   </div>
+   <div class="about">
+    <h3><a href="./06_c_loops_14.html" class="open" aria-label="06 반복문 실습 열기">반복문</a></h3>
+    <p>반복할 때마다 조건식과 누적값을 확인합니다.</p>
+    <span class="hit" hidden></span>
+   </div>
+   <div class="cardfoot">
+    <button class="exbtn" aria-haspopup="dialog" aria-label="06 반복문 예제 14개 목록"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-list"/></svg>예제 14개<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+    <span class="staticCount" hidden>예제 14개</span>
+    <span aria-hidden="true" class="jump">실습 열기 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></span>
+   </div>
+  </article>
+  <article class="lab" data-group="1" data-id="07">
+   <div class="cardhead">
+    <span class="pict"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-07"/></svg></span><span class="labid">LAB 07</span>
+    <button class="pin" aria-label="07 함수 북마크" aria-pressed="false" title="북마크 추가"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg></button>
+   </div>
+   <div class="about">
+    <h3><a href="./07_c_functions_13.html" class="open" aria-label="07 함수 실습 열기">함수</a></h3>
+    <p>인수 전달부터 함수의 반환까지 따라갑니다.</p>
+    <span class="hit" hidden></span>
+   </div>
+   <div class="cardfoot">
+    <button class="exbtn" aria-haspopup="dialog" aria-label="07 함수 예제 13개 목록"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-list"/></svg>예제 13개<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+    <span class="staticCount" hidden>예제 13개</span>
+    <span aria-hidden="true" class="jump">실습 열기 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></span>
+   </div>
+  </article>
+  <article class="lab" data-group="1" data-id="08">
+   <div class="cardhead">
+    <span class="pict"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-08"/></svg></span><span class="labid">LAB 08</span>
+    <button class="pin" aria-label="08 함수와 변수 영역 북마크" aria-pressed="false" title="북마크 추가"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg></button>
+   </div>
+   <div class="about">
+    <h3><a href="./08_c_scope_14.html" class="open" aria-label="08 함수와 변수 영역 실습 열기">함수와 변수 영역</a></h3>
+    <p>함수 호출 뒤에도 값이 남는 변수를 찾습니다.</p>
+    <span class="hit" hidden></span>
+   </div>
+   <div class="cardfoot">
+    <button class="exbtn" aria-haspopup="dialog" aria-label="08 함수와 변수 영역 예제 14개 목록"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-list"/></svg>예제 14개<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+    <span class="staticCount" hidden>예제 14개</span>
+    <span aria-hidden="true" class="jump">실습 열기 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></span>
+   </div>
+  </article>
+  <article class="lab" data-group="2" data-id="09">
+   <div class="cardhead">
+    <span class="pict"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-09"/></svg></span><span class="labid">LAB 09</span>
+    <button class="pin" aria-label="09 배열 북마크" aria-pressed="false" title="북마크 추가"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg></button>
+   </div>
+   <div class="about">
+    <h3><a href="./09_c_arrays_17.html" class="open" aria-label="09 배열 실습 열기">배열</a></h3>
+    <p>인덱스로 원소를 찾아 값을 읽고 바꿉니다.</p>
+    <span class="hit" hidden></span>
+   </div>
+   <div class="cardfoot">
+    <button class="exbtn" aria-haspopup="dialog" aria-label="09 배열 예제 17개 목록"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-list"/></svg>예제 17개<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+    <span class="staticCount" hidden>예제 17개</span>
+    <span aria-hidden="true" class="jump">실습 열기 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></span>
+   </div>
+  </article>
+  <article class="lab" data-group="2" data-id="10">
+   <div class="cardhead">
+    <span class="pict"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-10"/></svg></span><span class="labid">LAB 10</span>
+    <button class="pin" aria-label="10 포인터 기초 북마크" aria-pressed="false" title="북마크 추가"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg></button>
+   </div>
+   <div class="about">
+    <h3><a href="./10_c_pointers_14.html" class="open" aria-label="10 포인터 기초 실습 열기">포인터 기초</a></h3>
+    <p>주소와 그 주소에 저장된 값을 구분합니다.</p>
+    <span class="hit" hidden></span>
+   </div>
+   <div class="cardfoot">
+    <button class="exbtn" aria-haspopup="dialog" aria-label="10 포인터 기초 예제 14개 목록"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-list"/></svg>예제 14개<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+    <span class="staticCount" hidden>예제 14개</span>
+    <span aria-hidden="true" class="jump">실습 열기 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></span>
+   </div>
+  </article>
+  <article class="lab" data-group="2" data-id="11">
+   <div class="cardhead">
+    <span class="pict"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-11"/></svg></span><span class="labid">LAB 11</span>
+    <button class="pin" aria-label="11 문자와 문자열 북마크" aria-pressed="false" title="북마크 추가"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg></button>
+   </div>
+   <div class="about">
+    <h3><a href="./11_c_strings_13.html" class="open" aria-label="11 문자와 문자열 실습 열기">문자와 문자열</a></h3>
+    <p>널 문자의 위치와 문자열 길이를 확인합니다.</p>
+    <span class="hit" hidden></span>
+   </div>
+   <div class="cardfoot">
+    <button class="exbtn" aria-haspopup="dialog" aria-label="11 문자와 문자열 예제 13개 목록"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-list"/></svg>예제 13개<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+    <span class="staticCount" hidden>예제 13개</span>
+    <span aria-hidden="true" class="jump">실습 열기 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></span>
+   </div>
+  </article>
+  <article class="lab" data-group="2" data-id="12">
+   <div class="cardhead">
+    <span class="pict"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-12"/></svg></span><span class="labid">LAB 12</span>
+    <button class="pin" aria-label="12 포인터 활용 북마크" aria-pressed="false" title="북마크 추가"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg></button>
+   </div>
+   <div class="about">
+    <h3><a href="./12_c_pointer_apps_10.html" class="open" aria-label="12 포인터 활용 실습 열기">포인터 활용</a></h3>
+    <p>함수 포인터와 동적 메모리 할당을 살펴봅니다.</p>
+    <span class="hit" hidden></span>
+   </div>
+   <div class="cardfoot">
+    <button class="exbtn" aria-haspopup="dialog" aria-label="12 포인터 활용 예제 10개 목록"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-list"/></svg>예제 10개<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+    <span class="staticCount" hidden>예제 10개</span>
+    <span aria-hidden="true" class="jump">실습 열기 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></span>
+   </div>
+  </article>
+  <article class="lab" data-group="3" data-id="13">
+   <div class="cardhead">
+    <span class="pict"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-13"/></svg></span><span class="labid">LAB 13</span>
+    <button class="pin" aria-label="13 구조체 북마크" aria-pressed="false" title="북마크 추가"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg></button>
+   </div>
+   <div class="about">
+    <h3><a href="./13_c_structs_12.html" class="open" aria-label="13 구조체 실습 열기">구조체</a></h3>
+    <p>구조체의 복사본과 원본의 변화를 비교합니다.</p>
+    <span class="hit" hidden></span>
+   </div>
+   <div class="cardfoot">
+    <button class="exbtn" aria-haspopup="dialog" aria-label="13 구조체 예제 12개 목록"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-list"/></svg>예제 12개<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+    <span class="staticCount" hidden>예제 12개</span>
+    <span aria-hidden="true" class="jump">실습 열기 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></span>
+   </div>
+  </article>
+  <article class="lab" data-group="3" data-id="14">
+   <div class="cardhead">
+    <span class="pict"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-14"/></svg></span><span class="labid">LAB 14</span>
+    <button class="pin" aria-label="14 파일 입출력 북마크" aria-pressed="false" title="북마크 추가"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg></button>
+   </div>
+   <div class="about">
+    <h3><a href="./14_c_file_io_10.html" class="open" aria-label="14 파일 입출력 실습 열기">파일 입출력</a></h3>
+    <p>가상 파일에 쓴 내용을 다시 읽어 봅니다.</p>
+    <span class="hit" hidden></span>
+   </div>
+   <div class="cardfoot">
+    <button class="exbtn" aria-haspopup="dialog" aria-label="14 파일 입출력 예제 10개 목록"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-list"/></svg>예제 10개<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+    <span class="staticCount" hidden>예제 10개</span>
+    <span aria-hidden="true" class="jump">실습 열기 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></span>
+   </div>
+  </article>
+  <article class="lab" data-group="3" data-id="15">
+   <div class="cardhead">
+    <span class="pict"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-15"/></svg></span><span class="labid">LAB 15</span>
+    <button class="pin" aria-label="15 전처리기 북마크" aria-pressed="false" title="북마크 추가"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg></button>
+   </div>
+   <div class="about">
+    <h3><a href="./15_c_preprocessor_7.html" class="open" aria-label="15 전처리기 실습 열기">전처리기</a></h3>
+    <p>매크로 치환과 조건부 컴파일을 살펴봅니다.</p>
+    <span class="hit" hidden></span>
+   </div>
+   <div class="cardfoot">
+    <button class="exbtn" aria-haspopup="dialog" aria-label="15 전처리기 예제 7개 목록"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-list"/></svg>예제 7개<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-down"/></svg></button>
+    <span class="staticCount" hidden>예제 7개</span>
+    <span aria-hidden="true" class="jump">실습 열기 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></span>
+   </div>
+  </article>
+ </div>
+ <section class="empty" id="empty" hidden>
+  <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-search"/></svg><h3 id="emptyTitle"></h3><p id="emptyTip"></p><button class="reset">전체 실습 보기</button>
+ </section>
+</main>
+<footer class="wrap foot"><span>실습 번호는 HTML 파일명 앞의 두 자리 숫자입니다.</span><a href="#top" class="backtop">맨 위로 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-up"/></svg></a></footer>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <div class="dialoghead"><h2 id="guideTitle"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-book"/></svg>사용 안내</h2><button class="close" aria-label="안내 닫기" autofocus><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></div>
+ <div class="dbody">
+  <ol>
+   <li><strong>실습 찾기</strong><br>주제를 선택하거나 <kbd>/</kbd> 키를 누르고 예제 번호나 키워드를 입력하세요. ‘버블 정렬’, ‘ex09_11.c’, ‘malloc’으로 검색해 보세요.</li>
+   <li><strong>예제 선택하기</strong><br>‘예제’ 버튼에서 제목과 번호를 확인합니다. ‘실습 열기’를 누른 뒤 실습 화면 상단의 선택 메뉴에서 원하는 예제를 고르세요.</li>
+   <li><strong>한 줄씩 확인하기</strong><br>다음 줄에서 바뀔 값을 먼저 예상해 보세요. ‘다음’과 ‘이전’ 버튼 또는 <kbd>←</kbd> <kbd>→</kbd> 키로 이동하며 변수와 출력을 비교합니다.</li>
+   <li><strong>다시 찾아보기</strong><br>브라우저의 뒤로 가기로 목차에 돌아옵니다. 카드의 북마크를 누르면 상단 북마크에서 모아 볼 수 있습니다. 저장은 현재 브라우저의 저장소 설정에 따라 달라집니다.</li>
+  </ol>
+  <p class="note">01과 02는 같은 2장 예제 9개를 다른 방식으로 보여 줍니다. 182개는 각 실습의 선택 항목을 합한 수이며, 중복을 제외한 예제 번호는 173개입니다. 03의 실제 예제는 16개입니다.</p>
+  <p class="note">각 화면은 준비된 예제의 실행 과정을 재현합니다. 주소와 파일은 학습용 모형이며 임의의 C 코드를 컴파일하지 않습니다.</p>
+ </div>
+</dialog>
+<dialog id="examples" aria-labelledby="exTitle">
+ <div class="dialoghead"><h2 id="exTitle"></h2><button class="close" aria-label="예제 목록 닫기" autofocus><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></button></div>
+ <div class="hint">실습을 연 뒤 상단의 예제 선택 메뉴에서 원하는 번호를 고르세요.</div>
+ <ul class="exlist" tabindex="0" aria-label="예제 번호와 제목"></ul>
+ <div class="dlab"><span id="exTotal"></span><a class="start">실습 열기 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-right"/></svg></a></div>
+</dialog>
+<script id="exampleIndex" type="application/json">
+{
+ "01": {
+  "keywords": "입문 시작 첫 프로그램 줄바꿈 공백 콘솔 printf scanf",
+  "examples": [
+   [
+    "ex02_01.c",
+    "첫 화면 출력",
+    "int printf"
+   ],
+   [
+    "ex02_02.c",
+    "변수 선언과 주석",
+    "int"
+   ],
+   [
+    "ex02_03.c",
+    "주석으로만 된 파일",
+    ""
+   ],
+   [
+    "ex02_04.c",
+    "네 가지 출력 형식",
+    "int printf"
+   ],
+   [
+    "ex02_05.c",
+    "정수·실수 입력",
+    "float int printf scanf_s"
+   ],
+   [
+    "ex02_06.c",
+    "탭·줄바꿈·필드 폭",
+    "int printf"
+   ],
+   [
+    "ex02_07.c",
+    "정렬·부호·채움 비교",
+    "char double int printf"
+   ],
+   [
+    "ex02_08.c",
+    "문자·문자열·정수·실수 입력",
+    "#pragma ch char disable float int printf scanf str warning"
+   ],
+   [
+    "ex02_09.c",
+    "덧셈 입력과 결과",
+    "#pragma char disable int op printf scanf warning"
+   ]
+  ]
+ },
+ "02": {
+  "keywords": "기본 구조 헤더 형식 지정자 서식 문자 입출력",
+  "examples": [
+   [
+    "ex02_01.c",
+    "첫 화면 출력",
+    "int printf"
+   ],
+   [
+    "ex02_02.c",
+    "한 줄·여러 줄 주석",
+    "int"
+   ],
+   [
+    "ex02_03.c",
+    "프로그램 머리말 주석",
+    ""
+   ],
+   [
+    "ex02_04.c",
+    "printf 형식 지정",
+    "int printf"
+   ],
+   [
+    "ex02_05.c",
+    "정수와 실수 입력",
+    "float int printf scanf_s"
+   ],
+   [
+    "ex02_06.c",
+    "너비·정밀도와 이스케이프",
+    "int printf"
+   ],
+   [
+    "ex02_07.c",
+    "출력 정렬과 부호",
+    "char double int printf"
+   ],
+   [
+    "ex02_08.c",
+    "여러 자료형의 scanf",
+    "#pragma ch char disable float int printf scanf str warning"
+   ],
+   [
+    "ex02_09.c",
+    "입력된 식과 실제 연산",
+    "#pragma char disable int op printf scanf warning"
+   ]
+  ]
+ },
+ "03": {
+  "keywords": "데이터 타입 정수 실수 진법 형변환",
+  "examples": [
+   [
+    "ex03_01.c",
+    "정수 변수와 덧셈",
+    "int printf tot"
+   ],
+   [
+    "ex03_02.c",
+    "부호 있는 정수의 범위",
+    "LL int largest_int largest_short printf short signed smallest_int smallest_short"
+   ],
+   [
+    "ex03_03.c",
+    "sizeof와 자료형 크기",
+    "int long nt on printf sh short sizeof"
+   ],
+   [
+    "ex03_04.c",
+    "정수 오버플로",
+    "int maxInt maxUint overflow1 overflow2 printf unsigned"
+   ],
+   [
+    "ex03_05.c",
+    "정수 언더플로",
+    "LL int minInt1 minInt2 printf underflow1 underflow2 unsigned"
+   ],
+   [
+    "ex03_06.c",
+    "float와 double 연산",
+    "double doubleValue1 doubleValue2 float floatValue1 floatValue2 printf productDouble productFloat sumDouble sumFloat"
+   ],
+   [
+    "ex03_07.c",
+    "삼각형과 사각형 넓이",
+    "base double float height int printf rectangleArea rheight triangleArea width"
+   ],
+   [
+    "ex03_08.c",
+    "문자와 ASCII 코드",
+    "alphabet char int printf"
+   ],
+   [
+    "ex03_09.c",
+    "같은 수의 여러 진법",
+    "b101010 binary decimal hexadecimal int octal printf x2A"
+   ],
+   [
+    "ex03_10.c",
+    "float 출력 형식",
+    "float fscore int printf"
+   ],
+   [
+    "ex03_11.c",
+    "double 출력 형식",
+    "double dscore int printf"
+   ],
+   [
+    "ex03_13.c",
+    "매크로 PI와 float 넓이",
+    "#define PI area float int printf radius"
+   ],
+   [
+    "ex03_14.c",
+    "const PI와 double 넓이",
+    "PI area const double int printf radius"
+   ],
+   [
+    "ex03_15.c",
+    "암시적·명시적 변환",
+    "double int printf result1 result2 result3 result4"
+   ],
+   [
+    "ex03_16.c",
+    "double에서 int로 암시적 변환",
+    "double int printf"
+   ],
+   [
+    "ex03_17.c",
+    "double에서 int로 명시적 변환",
+    "double int printf"
+   ]
+  ]
+ },
+ "04": {
+  "keywords": "우선순위 증감 산술 대입 비교 논리 비트",
+  "examples": [
+   [
+    "ex04_01.c",
+    "정수와 실수의 사칙연산",
+    "difference float floatDifference floatProduct floatQuotient floatSum int printf product quotient sum"
+   ],
+   [
+    "ex04_02.c",
+    "대입과 연쇄 대입",
+    "int num printf score"
+   ],
+   [
+    "ex04_03.c",
+    "복합 대입 연산자",
+    "int num printf"
+   ],
+   [
+    "ex04_04.c",
+    "전위·후위 증가의 반환값",
+    "int printf"
+   ],
+   [
+    "ex04_05.c",
+    "후위 증가와 값 복사",
+    "int printf re1 re2"
+   ],
+   [
+    "ex04_06.c",
+    "전위 증가와 값 복사",
+    "int printf re1 re2"
+   ],
+   [
+    "ex04_07.c",
+    "한 식에서 읽기와 증감",
+    "int printf result"
+   ],
+   [
+    "ex04_08.c",
+    "논리 연산과 단락 평가",
+    "int printf res1 res2 res3"
+   ],
+   [
+    "ex04_09.c",
+    "조건 연산자로 최댓값·최솟값",
+    "int maxV minV printf"
+   ],
+   [
+    "ex04_10.c",
+    "관계 연산자 6가지",
+    "int printf"
+   ],
+   [
+    "ex04_11.c",
+    "float 저장과 오차 범위",
+    "else epsilon float if int printf"
+   ],
+   [
+    "ex04_12.c",
+    "비트 NOT·AND·OR·XOR",
+    "int printf x00ff x5555"
+   ],
+   [
+    "ex04_13.c",
+    "비트 왼쪽 시프트",
+    "int printf"
+   ],
+   [
+    "ex04_14.c",
+    "주소와 포인터 역참조",
+    "int printf"
+   ],
+   [
+    "ex04_15.c",
+    "연산자 우선순위",
+    "int printf result"
+   ]
+  ]
+ },
+ "05": {
+  "keywords": "분기 선택 if else switch case",
+  "examples": [
+   [
+    "ex05_01.c",
+    "조건이 참일 때만 증가",
+    "#pragma disable if int printf scanf warning"
+   ],
+   [
+    "ex05_02.c",
+    "양수·음수·0의 독립 검사",
+    "#pragma disable if int num printf scanf warning"
+   ],
+   [
+    "ex05_03.c",
+    "같지 않음과 if–else",
+    "#pragma cd char disable else if int ku printf scanf warning"
+   ],
+   [
+    "ex05_04.c",
+    "알파벳을 세 칸 이동",
+    "#pragma ch char ctype disable else if int printf scanf warning"
+   ],
+   [
+    "ex05_05.c",
+    "else if로 학점 분류",
+    "#pragma char disable else grades if int outcome printf scanf warning"
+   ],
+   [
+    "ex05_06.c",
+    "나이 구간별 요금",
+    "#pragma age disable else fee if int printf scanf warning"
+   ],
+   [
+    "ex05_07.c",
+    "중첩 조건과 MBTI",
+    "#pragma char disable else first fourth if int printf scanf second third warning"
+   ],
+   [
+    "ex05_08.c",
+    "switch로 자판기 상태 분기",
+    "#pragma break case currentState default disable int printf scanf switch warning"
+   ],
+   [
+    "ex05_09.c",
+    "switch로 로봇 상태 전이",
+    "#define #pragma MOVE START STOP WORK break case currentState default disable if input int printf scanf switch warning while"
+   ]
+  ]
+ },
+ "06": {
+  "keywords": "루프 초기화 갱신 반복 종료 제어 for while do while break continue",
+  "examples": [
+   [
+    "ex06_01.c",
+    "while 카운트다운",
+    "#pragma disable else if int lineCnt printf scanf warning while"
+   ],
+   [
+    "ex06_02.c",
+    "정수의 자리 개수와 자릿값 합",
+    "#pragma count disable int number printf scanf sum warning while"
+   ],
+   [
+    "ex06_03.c",
+    "EOF까지 합계 누적",
+    "#pragma EOF disable int printf scanf sum warning while"
+   ],
+   [
+    "ex06_04.c",
+    "do–while 카운트다운",
+    "#pragma disable do else if int lineCnt printf scanf warning while"
+   ],
+   [
+    "ex06_05.c",
+    "등급 판정 반복과 재입력",
+    "#pragma char choice disable do else if int printf scanf score warning while"
+   ],
+   [
+    "ex06_06.c",
+    "for 반복 횟수",
+    "#pragma disable for int limit printf scanf warning"
+   ],
+   [
+    "ex06_07.c",
+    "제곱 계산",
+    "#pragma disable for int printf scanf warning"
+   ],
+   [
+    "ex06_08.c",
+    "문자 A~Z 순회",
+    "#pragma ch char disable for int printf warning"
+   ],
+   [
+    "ex06_09.c",
+    "중첩 for 구구단: 단별 출력",
+    "#pragma disable for int printf warning"
+   ],
+   [
+    "ex06_10.c",
+    "중첩 for 구구단: 행별 출력",
+    "#pragma disable for int printf warning"
+   ],
+   [
+    "ex06_11.c",
+    "break로 누적합 조기 종료",
+    "#pragma break disable for if int printf sum warning"
+   ],
+   [
+    "ex06_12.c",
+    "종료값 -1과 누적합",
+    "#pragma break disable if input int printf scanf sum warning while"
+   ],
+   [
+    "ex06_13.c",
+    "continue로 홀수 건너뛰기",
+    "#pragma continue disable for if int printf warning"
+   ],
+   [
+    "ex06_15.c",
+    "goto로 반복문 밖의 레이블로 이동",
+    "#pragma disable end_loop for goto if int printf warning"
+   ]
+  ]
+ },
+ "07": {
+  "keywords": "함수 호출 반환값 난수 수학 함수 스택",
+  "examples": [
+   [
+    "ex07_01.c",
+    "매개변수 없음 · 반환값 없음",
+    "function1 int printf"
+   ],
+   [
+    "ex07_02.c",
+    "매개변수 있음 · 반환값 없음",
+    "function2 int printf"
+   ],
+   [
+    "ex07_03.c",
+    "매개변수 없음 · 반환값 있음",
+    "function3 int printf result3"
+   ],
+   [
+    "ex07_04.c",
+    "매개변수 있음 · 반환값 있음",
+    "function4 int printf result4"
+   ],
+   [
+    "ex07_05.c",
+    "삼각형 넓이 함수",
+    "area base double height int printf triangleArea"
+   ],
+   [
+    "ex07_06.c",
+    "반복문으로 팩토리얼 계산",
+    "fac factorial for int long number printf result"
+   ],
+   [
+    "ex07_07.c",
+    "rand() 10회 호출",
+    "for int printf rand stdlib"
+   ],
+   [
+    "ex07_08.c",
+    "난수 범위 바꾸기",
+    "for int printf rand stdlib"
+   ],
+   [
+    "ex07_09.c",
+    "시간 시드와 난수 1개",
+    "NULL int printf rand srand stdlib time"
+   ],
+   [
+    "ex07_10.c",
+    "시간 시드와 난수 9개",
+    "NULL for int printf rand srand stdlib time"
+   ],
+   [
+    "ex07_11.c",
+    "시간 시드와 1~100 범위",
+    "NULL for int printf rand srand stdlib time"
+   ],
+   [
+    "ex07_12.c",
+    "sin · cos · tan",
+    "#pragma angle cos cos_val disable double int math printf scanf sin sin_val tan tan_val warning"
+   ],
+   [
+    "ex07_13.c",
+    "sqrt · pow · log",
+    "#pragma base disable double else if int log log_val math num pow pow_val printf scanf sqrt sqrt_val warning"
+   ]
+  ]
+ },
+ "08": {
+  "keywords": "유효 범위 저장 기간 스코프 재귀 지역 전역 정적",
+  "examples": [
+   [
+    "ex08_01.c",
+    "중첩 블록의 변수 범위",
+    "blockVar int mainVar printf"
+   ],
+   [
+    "ex08_02.c",
+    "같은 이름, 다른 변수",
+    "blockVar int mainVar modifyMainVar printf"
+   ],
+   [
+    "ex08_03.c",
+    "문자 인자의 값 전달",
+    "ch char int printf prtVal"
+   ],
+   [
+    "ex08_04.c",
+    "함수 사이에서 공유하는 전역 변수",
+    "globalVar int printValue printf"
+   ],
+   [
+    "ex08_05.c",
+    "전역 변수 기본 초기화",
+    "char count element float fvalue int printf"
+   ],
+   [
+    "ex08_06.c",
+    "auto 변수의 자동 저장 기간",
+    "auto int num printf show"
+   ],
+   [
+    "ex08_07.c",
+    "register 변수와 반복문",
+    "for int printf register"
+   ],
+   [
+    "ex08_08.c",
+    "volatile 플래그와 대기",
+    "flag int printf some_interrupt_service_routine volatile while"
+   ],
+   [
+    "ex08_09.c",
+    "static 지역 변수의 수명",
+    "count increment int printf static"
+   ],
+   [
+    "ex08_10.c",
+    "가변 인수 더하기",
+    "args for int num printf stdarg sum total va_arg va_end va_list va_start"
+   ],
+   [
+    "ex08_11.c",
+    "7!의 재귀 호출과 반환",
+    "else factorial if int number printf"
+   ],
+   [
+    "ex08_12.c",
+    "extern 선언을 사용하는 main",
+    "displaySharedVar extern int printf sharedVar"
+   ],
+   [
+    "ex08_13.c",
+    "외부 변수와 함수의 정의",
+    "displaySharedVar int printf sharedVar"
+   ],
+   [
+    "ex08_14.c",
+    "전역·정적·자동 변수의 수명",
+    "Sleep clock demonstrateVariableLifetime globalVar int localVar printf static staticVar time windows"
+   ]
+  ]
+ },
+ "09": {
+  "keywords": "다차원 배열 순회 정렬 평균 행 열",
+  "examples": [
+   [
+    "ex09_01.c",
+    "한 칸씩 저장하고 읽기",
+    "int numbers printf"
+   ],
+   [
+    "ex09_02.c",
+    "반복문으로 점수 읽기",
+    "for int printf scores"
+   ],
+   [
+    "ex09_03.c",
+    "문자 배열 역순 출력",
+    "char for int printf str"
+   ],
+   [
+    "ex09_04.c",
+    "배열 초기화 네 가지",
+    "for int number1 number2 number3 number4 printf"
+   ],
+   [
+    "ex09_05.c",
+    "sizeof로 원소 개수 구하기",
+    "arr arr_size int printf sizeof"
+   ],
+   [
+    "ex09_06.c",
+    "원소 전달과 제곱 함수",
+    "base for int print_square printf"
+   ],
+   [
+    "ex09_07.c",
+    "배열을 전달해 평균 구하기",
+    "average avg base double doubleaverage for int printf sum"
+   ],
+   [
+    "ex09_08.c",
+    "배열 길이와 합계",
+    "array_list array_size for int printf scores size sizeof sum total"
+   ],
+   [
+    "ex09_09.c",
+    "배열의 최댓값",
+    "findMax for if int max max_value numbers printf size"
+   ],
+   [
+    "ex09_10.c",
+    "정수 입력 뒤 역순 출력",
+    "#pragma disable for if int numPrinted numbers printf readNum scanf warning"
+   ],
+   [
+    "ex09_11.c",
+    "버블 정렬",
+    "arr bubbleSortAscending for if int printf sizeof temp"
+   ],
+   [
+    "ex09_12.c",
+    "4×4 배열 채우기",
+    "for int num printf table"
+   ],
+   [
+    "ex09_13.c",
+    "2차원 배열 초기화",
+    "for int printf"
+   ],
+   [
+    "ex09_14.c",
+    "3×4 배열에 정수 입력",
+    "#pragma array disable for int printf scanf warning"
+   ],
+   [
+    "ex09_15.c",
+    "2차원 배열로 성적표 출력",
+    "#pragma avg disable double else for grade gradePrint if int printf scanf tot warning"
+   ],
+   [
+    "ex09_16.c",
+    "3차원 배열 순회",
+    "for int myArray printf"
+   ],
+   [
+    "ex09_17.c",
+    "3차원 배열과 난수 모의 값",
+    "#define COL FLOOR ROW array for int printf rand stdlib"
+   ]
+  ]
+ },
+ "10": {
+  "keywords": "포인터 연산 간접 참조 메모리 역참조 주소",
+  "examples": [
+   [
+    "ex10_00.c",
+    "자료형별 변수와 주소",
+    "char float int printf"
+   ],
+   [
+    "ex10_01.c",
+    "주소 대입과 역참조",
+    "int printf ptr value"
+   ],
+   [
+    "ex10_02.c",
+    "서로 다른 자료형을 가리키는 포인터",
+    "char double float int pc pd pf printf"
+   ],
+   [
+    "ex10_03.c",
+    "(*p)++와 *p++의 차이",
+    "int printf"
+   ],
+   [
+    "ex10_04.c",
+    "포인터 전위·후위 증가와 범위",
+    "int num pnum printf"
+   ],
+   [
+    "ex10_05.c",
+    "단일 객체 앞쪽으로 이동 시 문제",
+    "int num pnum printf"
+   ],
+   [
+    "ex10_06.c",
+    "void*와 올바른 자료형으로 변환",
+    "break case char float int printValue printf ptr switch type"
+   ],
+   [
+    "ex10_07.c",
+    "값 전달로는 호출자 변수를 바꾸지 못한다",
+    "increment int num printf value"
+   ],
+   [
+    "ex10_08.c",
+    "주소 전달로 호출자 변수 변경",
+    "increment int num printf value"
+   ],
+   [
+    "ex10_09.c",
+    "배열의 첫 원소와 포인터",
+    "int printf"
+   ],
+   [
+    "ex10_10.c",
+    "포인터 덧셈으로 배열 순회",
+    "for int printf ptr"
+   ],
+   [
+    "ex10_11.c",
+    "문자 배열에서 문자와 문자열 읽기",
+    "char int printf pstr str"
+   ],
+   [
+    "ex10_14.c",
+    "배열 이름과 포인터의 주소 비교",
+    "int printf"
+   ],
+   [
+    "ex10_15.c",
+    "포인터가 가리키는 문자열 확인",
+    "char int printf pstr str"
+   ]
+  ]
+ },
+ "11": {
+  "keywords": "문자열 함수 라이브러리 복사 비교 분리 토큰",
+  "examples": [
+   [
+    "ex11_01.c",
+    "네 가지 문자 배열 초기화",
+    "#pragma char disable int printf str1 str2 str3 str4 strcpy warning"
+   ],
+   [
+    "ex11_02.c",
+    "널 문자 전까지 길이 세기",
+    "NULL char int printf while words"
+   ],
+   [
+    "ex11_03.c",
+    "리터럴을 가리키며 길이 계산",
+    "char int length printf pstr while"
+   ],
+   [
+    "ex11_04.c",
+    "배열과 그 시작 주소",
+    "arys char int printf"
+   ],
+   [
+    "ex11_05.c",
+    "한 문자 읽고 나머지 버리기",
+    "#pragma EOF break ch disable getchar if int printf putchar warning while"
+   ],
+   [
+    "ex11_06.c",
+    "즉시 키 입력과 무한 반복",
+    "_getch _putch ch conio if int while"
+   ],
+   [
+    "ex11_07.c",
+    "문자 종류 분류",
+    "ch char ctype int isalnum isalpha isascii iscntrl isdigit islower isprint ispunct isupper isxdigit printf"
+   ],
+   [
+    "ex11_08.c",
+    "대소문자와 ASCII 코드 변환",
+    "ch char ctype int printf toascii tolower toupper"
+   ],
+   [
+    "ex11_09.c",
+    "gets와 puts 비교",
+    "char gets int printf puts str"
+   ],
+   [
+    "ex11_10.c",
+    "fgets로 읽고 개행 제거",
+    "char fgets int printf puts sizeof stdin str strcspn"
+   ],
+   [
+    "ex11_11.c",
+    "fgets와 fputs의 개행",
+    "char fgets fputs int printf sizeof stdin stdout str"
+   ],
+   [
+    "ex11_12.c",
+    "문자열 라이브러리 함수",
+    "#pragma ch char disable int len printf ptr_ch ptr_str str1 str2 str3 strcat strchr strcmp strcpy string strlen strncat strncmp strncpy strstr warning"
+   ],
+   [
+    "ex11_13.c",
+    "strtok로 문자열 나누기",
+    "#pragma NULL char const delim disable int printf str string strtok token warning while"
+   ]
+  ]
+ },
+ "12": {
+  "keywords": "다중 포인터 포인터 배열 동적 메모리 할당 해제 힙 명령행",
+  "examples": [
+   [
+    "ex12_01.c",
+    "이중 포인터의 역참조",
+    "int printf"
+   ],
+   [
+    "ex12_02.c",
+    "삼중 포인터와 같은 위치에 입력",
+    "#pragma disable int printf scanf warning"
+   ],
+   [
+    "ex12_03.c",
+    "문자열 리터럴의 포인터 배열",
+    "char for int printf strings"
+   ],
+   [
+    "ex12_04.c",
+    "함수 포인터로 간접 호출",
+    "add funcPtr int printf square squarePtr squared sum"
+   ],
+   [
+    "ex12_05.c",
+    "함수 포인터 배열로 연산 선택",
+    "add difference int multiply operations printf product subtract sum"
+   ],
+   [
+    "ex12_06.c",
+    "주소를 전달해 원래 변수 수정",
+    "increment int printf ptr"
+   ],
+   [
+    "ex12_07.c",
+    "명령줄 인자를 정수로 바꾸기",
+    "argc argv atoi char if int num1 num2 printf stdlib"
+   ],
+   [
+    "ex12_08.c",
+    "malloc으로 문자열 공간 만들기",
+    "#pragma NULL char disable exit free gets if int malloc printf ptr rewind scanf size stdin stdlib warning"
+   ],
+   [
+    "ex12_09.c",
+    "calloc 초기화와 배열 채우기",
+    "NULL arr calloc for free if int printf sizeof stdlib"
+   ],
+   [
+    "ex12_10.c",
+    "realloc으로 배열 확장",
+    "arr free int malloc printf realloc sizeof stdlib"
+   ]
+  ]
+ },
+ "13": {
+  "keywords": "구조체 배열 멤버 포인터 공용체 열거형",
+  "examples": [
+   [
+    "ex13_01.c",
+    "학생 구조체 두 개",
+    "#pragma Student char disable float gradePoints id int name printf strcpy string struct student1 student2 warning"
+   ],
+   [
+    "ex13_02.c",
+    "두 학생의 입력과 스트림",
+    "#pragma Student char disable fgets float gradePoints id int name printf rewind scanf sizeof stdin strcpy string struct student1 student2 uname warning"
+   ],
+   [
+    "ex13_03.c",
+    "구조체 안의 주소 포인터",
+    "#pragma Address Employee addr address char city disable emp fgets int name printf scanf state stdin stdlib street string struct warning zipCode"
+   ],
+   [
+    "ex13_04.c",
+    "주소 구조체 중첩",
+    "Address Person address char city int name person printf strcpy street struct zipCode"
+   ],
+   [
+    "ex13_05.c",
+    "구조체 배열에 5명 저장",
+    "#pragma Person age char disable for int name people printf scanf struct warning"
+   ],
+   [
+    "ex13_06.c",
+    "구조체 포인터의 화살표",
+    "Person age char int name people printf struct"
+   ],
+   [
+    "ex13_07.c",
+    "힙에 구조체 5개 할당",
+    "#pragma Person age char disable for free if int malloc name people printf scanf sizeof stdlib struct warning"
+   ],
+   [
+    "ex13_08.c",
+    "값 전달과 구조체 복사",
+    "Person age char int name p1 printPerson printf strcpy string struct updateAge"
+   ],
+   [
+    "ex13_09.c",
+    "주소 전달로 원본 변경",
+    "Person age char int name p1 printPerson printf strcpy string struct updateAge"
+   ],
+   [
+    "ex13_10.c",
+    "공용체로 같은 바이트 보기",
+    "UNDATA chAry char int num printf short ud union"
+   ],
+   [
+    "ex13_11.c",
+    "공용체의 멤버 덮어쓰기",
+    "Data char data float int printf str strcpy union"
+   ],
+   [
+    "ex13_12.c",
+    "열거형과 switch",
+    "Green Red TrafficLight Yellow break case default enum int printf signal switch"
+   ]
+  ]
+ },
+ "14": {
+  "keywords": "파일 열기 닫기 저장 읽기 쓰기 이진 바이너리 텍스트",
+  "examples": [
+   [
+    "ex14_01.c",
+    "텍스트 파일에 문자열 쓰기",
+    "#pragma FILE NULL char disable fclose filePtr filename fopen fprintf if int printf warning"
+   ],
+   [
+    "ex14_02.c",
+    "한 줄을 fgets로 읽기",
+    "#pragma FILE NULL buffer char disable else fclose fgets filePtr filename fopen if int printf warning"
+   ],
+   [
+    "ex14_03.c",
+    "fputc로 A, B 쓰기",
+    "#pragma FILE NULL ch1 ch2 char disable fclose file fopen fputc if int printf warning"
+   ],
+   [
+    "ex14_04.c",
+    "fgetc로 두 문자 읽기",
+    "#pragma EOF FILE NULL ch1 ch2 char disable else fclose fgetc file fopen if int printf warning"
+   ],
+   [
+    "ex14_05.c",
+    "두 문자열을 붙여 쓰기",
+    "#pragma FILE NULL char disable fclose file fopen fprintf if int printf str1 str2 warning"
+   ],
+   [
+    "ex14_06.c",
+    "붙은 두 문자열을 한 번에 읽기",
+    "#pragma FILE NULL char disable fclose fgets file fopen if int printf sizeof str1 warning"
+   ],
+   [
+    "ex14_07.c",
+    "직원 데이터를 텍스트로 저장",
+    "#pragma FILE NULL age disable fclose file fopen fprintf id if int printf warning"
+   ],
+   [
+    "ex14_08.c",
+    "직원 데이터 파싱",
+    "#pragma EOF FILE NULL age disable fclose file fopen fscanf id if int printf warning while"
+   ],
+   [
+    "ex14_09.c",
+    "구조체 배열을 이진 파일에 저장",
+    "#pragma Employee FILE NULL age disable employees fclose file fopen fwrite id if int printf sizeof stdlib struct typedef warning"
+   ],
+   [
+    "ex14_10.c",
+    "이진 파일을 구조체 배열로 복원",
+    "#pragma Employee FILE NULL age disable employees fclose file fopen for fread id if int printf result size_t sizeof stdlib struct typedef warning"
+   ]
+  ]
+ },
+ "15": {
+  "keywords": "치환 조건부 컴파일 전처리 지시문",
+  "examples": [
+   [
+    "ex15_01.c",
+    "상수 매크로로 임금 계산",
+    "#define #pragma MAX_RATE MID_RATE MIN_RATE PAY_HOUR disable double else hoursWorked if int printf scanf totalPay warning"
+   ],
+   [
+    "ex15_02.c",
+    "함수형 매크로와 키 입력",
+    "#define #pragma ABS ADD ALERT BEGIN CR END EQ ERROR ESC FALSE LF MAX MIN MUL SQUARE TITLE TRUE break ch conio disable getch if int msg printf scanf warning while x0a x0d x1b"
+   ],
+   [
+    "ex15_03.c",
+    "#ifdef로 문자 출력 켜고 끄기",
+    "#define #else #endif #ifdef #pragma PRINT_CHARS ch1 ch2 char disable int printTwoChars printf scanf warning"
+   ],
+   [
+    "ex15_04.c",
+    "#if로 제곱 기능 설정",
+    "#define #else #endif #if #pragma ENABLE_SQUARE_FUNCTION disable int num number printf result scanf square warning"
+   ],
+   [
+    "ex15_05.c",
+    "#undef, #error, #line",
+    "#define #error #line #pragma #undef PI disable int printf warning"
+   ],
+   [
+    "ex15_06.c",
+    "컴파일 정보와 논리 행 번호",
+    "#line __DATE__ __FILE__ __LINE__ __TIME__ int printf"
+   ],
+   [
+    "ex15_07.c",
+    "표준·확장 내장 매크로",
+    "#else #endif #ifdef __DATE__ __FILE__ __LINE__ __STDC__ __TIMESTAMP__ __TIME__ int printf"
+   ]
+  ]
+ }
+}
+</script>
+<script>
+(() => {
+ 'use strict';
+ const $ = selector => document.querySelector(selector);
+ const all = selector => Array.from(document.querySelectorAll(selector));
+ const search = $('#q'), box = $('#labs'), saved = $('#saved'), modal = $('#examples');
+ const data = JSON.parse($('#exampleIndex').textContent);
+ const key = 'c-execution:' + location.pathname.replace(/index\.html$/,'') + ':';
+ function read(k, fallback) {
+   try { return JSON.parse(localStorage.getItem(key+k)) ?? fallback; } catch { return fallback; }
+ }
+ function write(k, v) {
+   try { localStorage.setItem(key+k, JSON.stringify(v)); } catch { /* 브라우저가 저장을 차단해도 현재 화면에서는 작동합니다. */ }
+ }
+ const pins = read('pins', []);
+ const bookmarks = new Set(Array.isArray(pins) ? pins.filter(id => data[id]) : []);
+ let category = 'all', onlySaved = false;
+ const norm = s => s.normalize('NFC').toLowerCase().replace(/\s+/g,'');
+ const cards = all('.lab').map(el => {
+   const id = el.dataset.id, link = el.querySelector('.open');
+   const catalog = data[id];
+   const name = link.textContent;
+   return {el, id, link, name, pin:el.querySelector('.pin'), hit:el.querySelector('.hit'),
+     memo:norm([id, 'lab'+id, name, catalog.keywords, el.querySelector('p').textContent,link.getAttribute('href')].join('|')),
+     items:catalog.examples.map(([file, title, words]) => ({file, title, memo:norm(file+'|'+title), tokens:words.toLowerCase().split(' ')})),
+     matches:[]};
+ });
+ const pressed = (el, v) => el.setAttribute('aria-pressed', String(v));
+ function show() {
+   const q = norm(search.value.trim());
+   let visible = 0;
+   const filtering = !!q || onlySaved || category !== 'all';
+   $('#clear').hidden = !search.value;
+   $('#hintKey').hidden = !!search.value;
+   pressed(saved, onlySaved);
+   $('#savedNum').textContent = bookmarks.size;
+   saved.setAttribute('aria-label','북마크만 보기, '+bookmarks.size+'개');
+   all('[data-filter]').forEach(b => pressed(b, b.dataset.filter === category));
+   for (const c of cards) {
+     const pinned = bookmarks.has(c.id);
+     pressed(c.pin,pinned);
+     c.pin.title = pinned ? '북마크 해제' : '북마크 추가';
+     c.matches = q ? c.items.filter(x => x.memo.includes(q) || x.tokens.includes(q) || x.tokens.includes(q.replace(/\(\)$/,''))) : [];
+     const number = /^\d{1,2}$/.test(q);
+     const match = !q || (number ? Number(c.id) === Number(q) : c.memo.includes(q) || c.matches.length);
+     c.el.hidden = !(match && (!onlySaved || pinned) && (category==='all' || c.el.dataset.group===category));
+     if (c.el.hidden) continue;
+     visible++;
+     c.hit.hidden = !c.matches.length || number;
+     if (!c.hit.hidden) {
+       const first = c.matches[0];
+       const src = document.createElement('code');
+       src.textContent = first.file;
+       c.hit.replaceChildren(src,' · '+first.title+(c.matches.length>1 ? ' 외 '+(c.matches.length-1)+'개' : ''));
+     }
+   }
+   const report = (onlySaved ? '북마크' : q ? '검색 결과' : '선택한 주제')+' · 실습 '+visible+'개';
+   $('#status').textContent = filtering ? report : '전체 실습 '+visible+'개';
+   $('.resultbar').hidden = !filtering || !visible;
+   $('#resultText').textContent = report;
+   $('#empty').hidden = visible!==0;
+   const none = onlySaved && !bookmarks.size;
+   $('#emptyTitle').textContent = none ? '아직 북마크한 실습이 없습니다.' : '조건에 맞는 실습이 없습니다.';
+   $('#emptyTip').textContent = none ? '실습 카드 오른쪽 위의 북마크를 눌러 보세요.' : '검색어를 바꾸거나 전체 실습을 확인해 보세요.';
+ }
+ function setView(mode) {
+   box.classList.toggle('compact',mode==='list');
+   all('[data-view]').forEach(b=>pressed(b,b.dataset.view===mode));
+ }
+ function examples(c) {
+   const list = modal.querySelector('.exlist');
+   modal.dataset.group = c.el.dataset.group;
+   $('#exTitle').textContent = c.id+' · '+c.name;
+   $('#exTotal').textContent = '예제 '+c.items.length+'개';
+   modal.querySelector('.start').href=c.link.getAttribute('href');
+   list.replaceChildren();
+   for (const item of c.items) {
+     const li=document.createElement('li'), src=document.createElement('code');
+     li.className = 'exitem';
+     if (!c.hit.hidden && c.matches.includes(item)) li.classList.add('found');
+     src.textContent=item.file;
+     const title=document.createElement('span');
+     title.textContent=item.title;
+     li.append(src,title);
+     list.append(li);
+   }
+   modal.showModal();
+   list.scrollTop=0;
+   list.querySelector('.found')?.scrollIntoView({block:'nearest'});
+ }
+ for (const c of cards) {
+   c.pin.addEventListener('click', () => {
+     if (bookmarks.has(c.id)) bookmarks.delete(c.id); else bookmarks.add(c.id);
+     write('pins',[...bookmarks]);
+     show();
+     if(c.el.hidden) saved.focus();
+   });
+   c.el.querySelector('.exbtn').addEventListener('click',()=>examples(c));
+ }
+ const reset = () => { category='all'; search.value=''; onlySaved=false; };
+ saved.addEventListener('click',()=>{
+   const next=!onlySaved;
+   reset(); onlySaved=next; show();
+ });
+ all('.reset').forEach(b=>b.addEventListener('click',()=>{reset();show();search.focus();}));
+ all('[data-filter]').forEach(b=>b.addEventListener('click',()=>{
+   category=b.dataset.filter;
+   if(category==='all') onlySaved=false;
+   show();
+ }));
+ all('[data-view]').forEach(b=>b.addEventListener('click',()=>{
+   setView(b.dataset.view); write('view',b.dataset.view);
+ }));
+ search.addEventListener('input',show);
+ $('#clear').addEventListener('click',()=>{search.value='';show();search.focus();});
+ document.addEventListener('keydown',e=>{
+   if(e.isComposing || e.metaKey || e.altKey || e.ctrlKey || $('dialog[open]')) return;
+   if(e.key==='/' && e.target!==search) {e.preventDefault();search.focus();search.select();}
+   if(e.key==='Escape' && e.target===search) {search.value='';show();}
+ });
+ $('#guideOpen').addEventListener('click',()=>$('#guide').showModal());
+ all('dialog').forEach(d=>{
+   d.querySelector('.close').addEventListener('click',()=>d.close());
+   d.addEventListener('click',e=>{
+     const b=d.getBoundingClientRect();
+     if(e.target===d && (e.clientX<b.left || e.clientX>b.right || e.clientY<b.top || e.clientY>b.bottom)) d.close();
+   });
+ });
+ modal.querySelector('.start').addEventListener('click',()=>modal.close());
+ setView(read('view','grid')==='list'?'list':'grid');
+ show();
+ window.addEventListener('pageshow',show);
+})();
+
+</script>
+</body>
+</html>
